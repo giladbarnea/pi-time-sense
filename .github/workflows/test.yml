@@ -62,3 +62,11 @@ jobs:
               npm run check
               npm pack --dry-run
             '
+
+  tests:
+    name: Tests
+    if: always()
+    needs: [test]
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}" = false
