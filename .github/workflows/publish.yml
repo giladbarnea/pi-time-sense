@@ -68,6 +68,10 @@ jobs:
           package_name="$(node -p "require('./package.json').name")"
           local_version="$(node -p "require('./package.json').version")"
           published_version="$(npm view "$package_name" version)"
+          if [[ "$local_version" == "$published_version" && -n "$(git tag --list "v$local_version" --points-at HEAD)" ]]; then
+            echo "Version $local_version is already published for $TESTED_SHA."
+            exit 0
+          fi
           next_version="$(node -e 'const [major, minor, patch] = process.argv[1].split(".").map(Number); console.log(`${major}.${minor}.${patch + 1}`)' "$published_version")"
 
           case "$local_version" in
@@ -94,4 +98,5 @@ jobs:
           echo "version=$release_version" >> "$GITHUB_OUTPUT"
 
       - name: Publish ${{ steps.release.outputs.version }}
+        if: steps.release.outputs.version != ''
         run: npm publish
