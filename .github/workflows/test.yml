@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pi: ["1.5.2", "1.6.0"]
+        pi: ["1.7.0", "1.8.0"]
     env:
       PI_VERSION: ${{ matrix.pi }}
     steps:
@@ -22,6 +22,8 @@ jobs:
         with:
           node-version: "24"
           cache: npm
+      - name: Verify release replay is a no-op
+        run: bash .github/tests/release-replay.sh
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.4.4"
@@ -62,3 +64,11 @@ jobs:
               npm run check
               npm pack --dry-run
             '
+
+  tests:
+    name: Tests
+    if: always()
+    needs: [test]
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}" = false

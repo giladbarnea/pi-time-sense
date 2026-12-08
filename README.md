@@ -1,28 +1,48 @@
-# pi-time-sense
+<div align="center">
 
-Long-running agents lose track of time.
+# Time Sense
 
-`pi-time-sense` quietly gives your Pi agent temporal awareness.
+> **Your agent glances at a wristwatch.**
 
-- ✔︎ Cache-friendly
-- ✔︎ Behind the scenes; non-disruptive
-- ✔︎ Tactful: injects the current time at a configurable cadence
+[![Pi extension](https://shieldcn.dev/badge/pi-extension.svg?variant=secondary)](https://github.com/earendil-works/pi)
+[![npm version](https://shieldcn.dev/npm/%40giladbarnea%2Fpi-time-sense.svg?variant=secondary)](https://www.npmjs.com/package/@giladbarnea/pi-time-sense)
+[![CI tests](https://shieldcn.dev/github/ci/giladbarnea/pi-time-sense.svg?workflow=test.yml&branch=main&variant=secondary)](https://github.com/giladbarnea/pi-time-sense/actions/workflows/test.yml)
+[![Pi 1.5 and 1.6](https://shieldcn.dev/badge/Pi-1.5_%7C_1.6.svg?variant=secondary)](https://github.com/earendil-works/pi)
+[![TypeScript](https://shieldcn.dev/badge/typescript.svg?logo=typescript&variant=secondary)](https://www.typescriptlang.org/)
+[![MIT license](https://shieldcn.dev/github/license/giladbarnea/pi-time-sense.svg?variant=secondary)](https://github.com/giladbarnea/pi-time-sense/blob/main/LICENSE)
 
-I wanted the equivalent of the agent glancing at a wristwatch.
+Long-running agents lose track of time. Time Sense slips the current time into the conversation as the agent works, hidden from you and without waking it.
+
+</div>
+
+---
 
 ## Install
 
-```bash
+```sh
 pi install npm:@giladbarnea/pi-time-sense
 ```
 
-No configuration is required.
+Pi 1.5 & 1.6 · zero config.
+
+---
+
+## What the agent sees
+
+```text
+<automatic-current-time-message>Tue 2026-12-08 18:47:12 GMT+2 (session +18m4s)</automatic-current-time-message> (Sent by Pi.)
+```
+
+- **Rides on activity:** at most once every 15 minutes, when you send a message or a tool call finishes. It never wakes an idle agent or starts a turn of its own.
+- **Hidden from you:** the agent sees it; your transcript doesn't show it.
+- **Cache-friendly:** each timestamp is appended at the end of the session, so the cached prompt prefix and the system prompt stay untouched.
+- **One clock across forks:** elapsed time counts from the oldest session in the ancestry still on disk. Pi forks keep the clock and the cadence of the history they inherit; side chats keep the clock.
+
+---
 
 ## Configure
 
-The default interval is 15 minutes.
-
-Run `/time-sense` to change it. Or edit `~/.pi/agent/pi-time-sense.json`:
+Run `/time-sense` to change the interval; it applies at once. Or edit `~/.pi/agent/pi-time-sense.json`, then `/reload`:
 
 ```json
 {
@@ -31,42 +51,19 @@ Run `/time-sense` to change it. Or edit `~/.pi/agent/pi-time-sense.json`:
 }
 ```
 
-`slashTimeSenseSettings` controls whether `/time-sense` is available. It defaults to `true`.
+`slashTimeSenseSettings: false` hides the `/time-sense` command.
 
-Changes made with `/time-sense` apply immediately. After editing the file, run `/reload`.
+### Works well with
 
-## What it does
+- [`@giladbarnea/pi-context-auto-heads-up`](https://github.com/giladbarnea/pi-context-auto-heads-up): the same kind of hidden note, for context instead of time: the agent hears when its window crosses 50%, 75% or 90%, by default.
+- [`@giladbarnea/pi-simple-team`](https://github.com/giladbarnea/pi-simple-team): teammates are ordinary Pi sessions, so each gets the clock. A teammate forked with the main context counts from the main session's start.
+- [`@giladbarnea/side`](https://github.com/giladbarnea/pi-side-chat): a side chat counts its time from the session you dispatched it from.
 
-- Adds a small, hidden timestamp only in response to session activity
-- Never wakes an idle agent or starts a turn of its own
+---
 
-```xml
-<current-time>Mon 2026-07-13 07:05:13 GMT+3 (session +18m4s)</current-time>
+## Development
+
+```sh
+npm ci
+npm run check
 ```
-
-The elapsed time stays anchored to the oldest available session in its ancestry. Pi forks and `pi-user-agents` sessions inherit this clock through any ancestry depth. Forks also keep the timestamp cadence of their inherited history.
-
-## How it works
-
-`pi-time-sense` looks for two opportunities to add the current time:
-
-- You send a message
-- A tool call finishes
-
-### Why "at most"?
-
-`pi-time-sense` is **opportunistic**. The configured interval sets its cadence, not an alarm.
-
-It hitchhikes on activity already happening in the session.
-
-If the agent does nothing, `pi-time-sense` does nothing.
-
-Technically, each timestamp is:
-
-- Persisted at the end of the transcript
-- Visible to the agent ("sensed" by it 🙂)
-- Hidden from the UI
-
-## Cache-friendly
-
-Because `pi-time-sense` only appends, the existing prompt prefix remains cacheable. Cache works as usual.
