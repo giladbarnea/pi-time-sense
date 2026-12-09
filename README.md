@@ -58,6 +58,7 @@ Run `/time-sense` to change the interval; it applies at once. Or edit `~/.pi/age
 - [`@giladbarnea/pi-context-auto-heads-up`](https://github.com/giladbarnea/pi-context-auto-heads-up): the same kind of hidden note, for context instead of time: the agent hears when its window crosses 50%, 75% or 90%, by default.
 - [`@giladbarnea/pi-simple-team`](https://github.com/giladbarnea/pi-simple-team): teammates are ordinary Pi sessions, so each gets the clock. A teammate forked with the main context counts from the main session's start.
 - [`@giladbarnea/side`](https://github.com/giladbarnea/pi-side-chat): a side chat counts its time from the session you dispatched it from.
+- [`@giladbarnea/pi-wake`](https://github.com/giladbarnea/pi-wake): Pi itself doesn't tell the agent the date or time; with the clock, it can set a wake `at` a real time, like tomorrow 09:00.
 
 ---
 
