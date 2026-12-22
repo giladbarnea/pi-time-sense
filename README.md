@@ -7,7 +7,7 @@
 [![Pi extension](https://shieldcn.dev/badge/pi-extension.svg?variant=secondary)](https://github.com/earendil-works/pi)
 [![npm version](https://shieldcn.dev/npm/%40giladbarnea%2Fpi-time-sense.svg?variant=secondary)](https://www.npmjs.com/package/@giladbarnea/pi-time-sense)
 [![CI tests](https://shieldcn.dev/github/ci/giladbarnea/pi-time-sense.svg?workflow=test.yml&branch=main&variant=secondary)](https://github.com/giladbarnea/pi-time-sense/actions/workflows/test.yml)
-[![Pi 1.5 and 1.6](https://shieldcn.dev/badge/Pi-1.5_%7C_1.6.svg?variant=secondary)](https://github.com/earendil-works/pi)
+[![Pi 1.10 and 1.11](https://shieldcn.dev/badge/Pi-1.10_%7C_1.11.svg?variant=secondary)](https://github.com/earendil-works/pi)
 [![TypeScript](https://shieldcn.dev/badge/typescript.svg?logo=typescript&variant=secondary)](https://www.typescriptlang.org/)
 [![MIT license](https://shieldcn.dev/github/license/giladbarnea/pi-time-sense.svg?variant=secondary)](https://github.com/giladbarnea/pi-time-sense/blob/main/LICENSE)
 
@@ -23,7 +23,7 @@ Long-running agents lose track of time. Time Sense slips the current time into t
 pi install npm:@giladbarnea/pi-time-sense
 ```
 
-Pi 1.5 & 1.6 · zero config.
+Pi 1.10 & 1.11 · zero config.
 
 ---
 
