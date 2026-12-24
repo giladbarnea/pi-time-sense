@@ -25,12 +25,15 @@
   },
   "files": [
     "index.ts",
+    "CHANGELOG.md",
     "README.md"
   ],
   "scripts": {
     "test": "bun test",
     "typecheck": "tsc --noEmit",
-    "check": "npm run test && npm run typecheck"
+    "check": "npm run test && npm run typecheck",
+    "version": "perl -pi -e 's/^## Unreleased$/## $ENV{npm_new_version}/' CHANGELOG.md && npm run prepublishOnly && git add CHANGELOG.md",
+    "prepublishOnly": "! grep -n '^##[^#]' CHANGELOG.md | grep -vE ':## [0-9]+[.][0-9]+[.][0-9]+$'"
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": ">=1.10.0"
