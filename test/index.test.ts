@@ -117,7 +117,7 @@ test("uses the persisted start of a root session", async () => {
   expect(
     message,
     "Expected a root session to keep its persisted start instead of restarting the clock",
-  ).toContain("(session +1m23s)");
+  ).toContain("(session +1m)");
 });
 
 test("uses the oldest available ancestor when an earlier parent session was deleted", async () => {
@@ -142,7 +142,7 @@ test("uses the oldest available ancestor when an earlier parent session was dele
     expect(
       message,
       "Expected a deleted root to preserve elapsed time from the oldest available ancestor",
-    ).toContain("(session +2h0m)");
+    ).toContain("(session +2h)");
   } finally {
     rmSync(sessionDirectory, { recursive: true, force: true });
   }
@@ -178,8 +178,31 @@ test("keeps elapsed time anchored to the root across mixed fork and user-agent a
     expect(
       message,
       "Expected the second user agent to keep the root session's elapsed time",
-    ).toContain("(session +2h15m)");
+    ).toContain("(session +2h 15m)");
   } finally {
     rmSync(sessionDirectory, { recursive: true, force: true });
   }
+});
+
+test("sends the tag, the time and the session's age, and nothing else", async () => {
+  const harness = createHarness(sessionHeader("root", minutesBeforeCurrentTime(706 * 60 + 40)));
+
+  expect(await harness.firstTimeMessage()).toMatch(
+    /^\[Automatic\] Wed 2026-09-09 \d{2}:00:00 \S+ \(session \+4wk 1d 10h 40m\)$/,
+  );
+});
+
+const MINUTES_PER_DAY = 24 * 60;
+
+test.each([
+  { minutes: 0.5, expected: "0m" },
+  { minutes: 59, expected: "59m" },
+  { minutes: MINUTES_PER_DAY, expected: "1d" },
+  { minutes: 7 * MINUTES_PER_DAY + 5, expected: "1wk 5m" },
+  { minutes: 30 * MINUTES_PER_DAY, expected: "1mo" },
+  { minutes: 68 * MINUTES_PER_DAY + 3 * 60 + 4, expected: "2mo 1wk 1d 3h 4m" },
+])("writes an age of $minutes minutes as $expected", async ({ minutes, expected }) => {
+  const harness = createHarness(sessionHeader("root", minutesBeforeCurrentTime(minutes)));
+
+  expect(await harness.firstTimeMessage()).toEndWith(`(session +${expected})`);
 });

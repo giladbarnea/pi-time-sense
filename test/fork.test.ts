@@ -53,7 +53,7 @@ async function createScenario() {
   const extensionErrors: string[] = [];
   provider.setResponses(Array.from({ length: 8 }, () => (context) => {
     const transcript = context.messages.map((message) => contentText(message.content)).join("\n");
-    requestTimestamps.push([...transcript.matchAll(/<automatic-current-time-message>.*?<\/automatic-current-time-message>/g)].map((match) => match[0]));
+    requestTimestamps.push([...transcript.matchAll(/^\[Automatic\] .*\(session \+.*\)$/gm)].map((match) => match[0]));
     return fauxAssistantMessage("Received.");
   }));
   const modelRuntime = await ModelRuntime.create({
@@ -139,7 +139,7 @@ test("a fresh fork neither duplicates its inherited timestamp nor restarts the f
   const dueTimestamps = await scenario.prompt(fork, 15 * MILLISECONDS_PER_MINUTE);
   expect(dueTimestamps, "The fork must send a timestamp at the parent's original deadline").toHaveLength(2);
   expect(dueTimestamps[0]).toBe(originalTimestamps[0]);
-  expect(dueTimestamps[1]).toContain("(session +15m0s)");
+  expect(dueTimestamps[1]).toContain("(session +15m)");
 });
 
 test("nested forks use inherited history rather than newer timestamps outside their selected branch", async () => {
@@ -171,5 +171,24 @@ test("nested forks use inherited history rather than newer timestamps outside th
   expect(historicalTimestamps, "The stale inherited timestamp must not borrow freshness from the parent's newer branch").toHaveLength(2);
   expect(historicalTimestamps[0]).toBe(originalTimestamps[0]);
   expect(historicalTimestamps).not.toContain(parentTimestamps[1]);
-  expect(historicalTimestamps[1]).toContain("(session +17m0s)");
+  expect(historicalTimestamps[1]).toContain("(session +17m)");
+});
+
+test("a fork of a session written by 1.0.17 keeps its deadline", async () => {
+  const oldText = "<automatic-current-time-message>Wed 2026-10-14 12:00:00 GMT+3 (session +0s)</automatic-current-time-message> (Sent by Pi.)";
+  const scenario = await createScenario();
+  const parentManager = SessionManager.create(agentDirectory, agentDirectory);
+  parentManager.appendCustomMessageEntry("pi-time-sense", oldText, false);
+  parentManager.appendMessage(fauxAssistantMessage("Received."));
+  const parentSessionFile = parentManager.getSessionFile();
+  assert(parentSessionFile, "The parent must have a persisted transcript before forking");
+
+  const fork = await scenario.createSession(SessionManager.forkFrom(parentSessionFile, agentDirectory, agentDirectory));
+  expect(
+    await scenario.prompt(fork, 15 * MILLISECONDS_PER_MINUTE - 1),
+    "The old message must still count as the last timestamp",
+  ).toEqual([]);
+  expect(await scenario.prompt(fork, 15 * MILLISECONDS_PER_MINUTE)).toEqual([
+    expect.stringContaining("(session +15m)"),
+  ]);
 });
