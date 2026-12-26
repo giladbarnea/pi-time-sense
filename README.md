@@ -30,7 +30,7 @@ Pi 1.10 & 1.11 · zero config.
 ## What the agent sees
 
 ```text
-<automatic-current-time-message>Tue 2026-12-08 18:47:12 GMT+2 (session +18m4s)</automatic-current-time-message> (Sent by Pi.)
+[Automatic] Tue 2026-12-08 18:47:12 GMT+2 (session +1d 3h 18m)
 ```
 
 - **Rides on activity:** at most once every 15 minutes, when you send a message or a tool call finishes. It never wakes an idle agent or starts a turn of its own.

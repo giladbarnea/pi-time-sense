@@ -130,14 +130,25 @@ function formatCurrentTime(now: Date): string {
   return `${part.weekday} ${part.year}-${part.month}-${part.day} ${part.hour}:${part.minute}:${part.second} ${part.timeZoneName}`;
 }
 
-/** Compact elapsed duration, e.g. 8000 -> "8s", 3_720_000 -> "1h2m". */
+/** Minutes in each unit, largest first. A month is 30 days. */
+const DURATION_UNITS: readonly (readonly [name: string, minutes: number])[] = [
+  ["mo", 30 * 24 * 60],
+  ["wk", 7 * 24 * 60],
+  ["d", 24 * 60],
+  ["h", 60],
+  ["m", 1],
+];
+
+/** Elapsed duration without its zero units, e.g. 3_720_000 -> "1h 2m", 8000 -> "0m". */
 function humanizeDuration(milliseconds: number): string {
-  const seconds = Math.max(0, Math.floor(milliseconds / 1000));
-  const hours = Math.floor(seconds / 3600);
-  const minutes = Math.floor((seconds % 3600) / 60);
-  if (hours > 0) return `${hours}h${minutes}m`;
-  if (minutes > 0) return `${minutes}m${seconds % 60}s`;
-  return `${seconds}s`;
+  let minutesLeft = Math.max(0, Math.floor(milliseconds / MILLISECONDS_PER_MINUTE));
+  const parts: string[] = [];
+  for (const [name, minutes] of DURATION_UNITS) {
+    const count = Math.floor(minutesLeft / minutes);
+    minutesLeft %= minutes;
+    if (count > 0) parts.push(`${count}${name}`);
+  }
+  return parts.join(" ") || "0m";
 }
 
 export default function piTimeSense(pi: ExtensionAPI): void {
@@ -164,7 +175,7 @@ export default function piTimeSense(pi: ExtensionAPI): void {
       return undefined;
     }
     lastInjectionMilliseconds = nowMilliseconds;  // is lastInjectionMilliseconds unused on purpose? 
-    return `<automatic-current-time-message>${formatCurrentTime(new Date(nowMilliseconds))} (session +${humanizeDuration(nowMilliseconds - sessionStartMilliseconds)})</automatic-current-time-message> (Sent by Pi.)`;
+    return `[Automatic] ${formatCurrentTime(new Date(nowMilliseconds))} (session +${humanizeDuration(nowMilliseconds - sessionStartMilliseconds)})`;
   }
 
   function sendCurrentTime(): void {
